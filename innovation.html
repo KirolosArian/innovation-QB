@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مخطط نموذج العمل التجاري (BMC) - دليل واختبار تفاعلي</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #060606;
+            --card-bg: rgba(20, 20, 20, 0.85);
+            --accent-color: #c5a880; /* ذهبي كلاسيكي مضيء */
+            --text-color: #e5e5e5;
+            --text-muted: #9a9a9a;
+            --correct-color: #1b4d22;
+            --correct-border: #4caf50;
+            --wrong-color: #7a1c1c;
+            --wrong-border: #f44336;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-bottom: 60px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* كانفاس الخلفية التفاعلية المتقدمة */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* شريط علوي لزر الترجمة الكاملة */
+        .top-navbar {
+            display: flex;
+            justify-content: flex-end;
+            max-width: 850px;
+            margin: 20px auto 0 auto;
+            padding: 0 20px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .lang-btn {
+            background-color: #1a1a1a;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .lang-btn:hover {
+            background-color: var(--accent-color);
+            color: #0c0c0c;
+        }
+
+        header {
+            background: linear-gradient(135deg, #121212 0%, #020202 100%);
+            border-bottom: 2px solid var(--accent-color);
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.8);
+            animation: fadeInDown 1s ease-out;
+        }
+
+        header h1 {
+            color: var(--accent-color);
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* أقسام الشرح والدليل */
+        .intro-section, .guide-section {
+            background-color: var(--card-bg);
+            border-right: 5px solid var(--accent-color);
+            border-left: 0px solid transparent;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        body.ltr .intro-section, body.ltr .guide-section {
+            border-left: 5px solid var(--accent-color);
+            border-right: 0px solid transparent;
+        }
+
+        .intro-section h2, .guide-section h2 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-size: 1.6rem;
+        }
+
+        .intro-section p, .guide-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            color: #dcdcdc;
+        }
+
+        /* تنسيق محاور وعناصر الدليل المطور */
+        .pillar-title {
+            color: #fff;
+            font-size: 1.2rem;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #333;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .block-item {
+            background: rgba(10, 10, 10, 0.6);
+            border: 1px solid #222;
+            padding: 18px;
+            border-radius: 6px;
+        }
+
+        .block-item h3 {
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .block-item p {
+            font-size: 0.95rem;
+            color: #bcbcbc;
+            margin-bottom: 0;
+        }
+
+        /* كروت الأسئلة */
+        .quiz-title {
+            color: var(--accent-color);
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 10px;
+            margin-top: 50px;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border: 1px solid #252525;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+            animation: fadeInUp 0.8s ease-out;
+            backdrop-filter: blur(4px);
+        }
+
+        .question-card:hover {
+            border-color: #3a3a3a;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #fff;
+            flex-grow: 1;
+        }
+
+        .single-translate-btn {
+            background-color: #1a1a1a;
+            color: #ccc;
+            border: 1px solid #333;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .single-translate-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #151515;
+            border: 1px solid #2a2a2a;
+            color: var(--text-color);
+            padding: 14px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.98rem;
+            outline: none;
+            text-align: inherit;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #202020;
+            border-color: var(--accent-color);
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color) !important;
+            border: 2px solid var(--correct-border) !important;
+            color: #fff !important;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-color) !important;
+            border: 2px solid var(--wrong-border) !important;
+            color: #fff !important;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 12px 15px;
+            background-color: #0a0a0a;
+            border-left: 4px solid var(--accent-color);
+            border-right: 0px solid transparent;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            color: #ccc;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .question-card.ltr-card .explanation {
+            border-right: 4px solid var(--accent-color);
+            border-left: 0px solid transparent;
+        }
+
+        /* السؤال المقالي */
+        .essay-section {
+            background-color: var(--card-bg);
+            border: 2px dashed var(--accent-color);
+            border-radius: 8px;
+            padding: 30px;
+            margin-top: 50px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .essay-section h3 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-size: 1.35rem;
+        }
+
+        .essay-textarea {
+            width: 100%;
+            height: 120px;
+            background-color: #0a0a0a;
+            border: 1px solid #2a2a2a;
+            color: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            resize: vertical;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .essay-textarea:focus {
+            border-color: var(--accent-color);
+        }
+
+        .submit-essay-btn {
+            background-color: var(--accent-color);
+            color: #0c0c0c;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .submit-essay-btn:hover {
+            background-color: #ad936b;
+        }
+
+        .essay-feedback {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #0a0a0a;
+            border-radius: 6px;
+            border: 1px solid #222;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .essay-feedback h4 {
+            color: #4caf50;
+            margin-bottom: 10px;
+        }
+
+        .ai-loading {
+            color: var(--accent-color);
+            font-style: italic;
+            display: none;
+            margin-top: 10px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.6rem; }
+            .question-text { font-size: 1.05rem; }
+            .option-btn { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="top-navbar">
+        <button class="lang-btn" onclick="toggleLanguage()">
+            🌐 <span id="lang-btn-text">English</span>
+        </button>
+    </div>
+
+    <header>
+        <h1 id="main-title">مخطط نموذج العمل التجاري (Business Model Canvas)</h1>
+        <p id="main-subtitle">دليل شامل لتقييم واختبار مهارات التخطيط الاستراتيجي والمشاريع</p>
+    </header>
+
+    <div class="container">
+
+        <section class="intro-section">
+            <h2 id="intro-title">📖 قصة استراتيجية: كيف تحمي مشروعك من الانهيار؟</h2>
+            <div id="intro-content">
+                <p>تخيل أنك وصديقك في الجامعة قررتما فجأة إطلاق <strong>تطبيق تقني جديد لإدارة المصاريف والاشتراكات</strong>. أمضيتما شهوراً في كتابة "خطة عمل تقليدية" من 50 صفحة مليئة بالتوقعات المالية المعقدة والجداول الافتراضية، ثم توجهتما لمقابلة مستثمر رأس مال جريء (VC).</p>
+                <p>المستثمر لم يقرأ الكتاب؛ بل سألكما مباشرة: <em>"كيف ستصنعون القيمة، وكيف ستصلون للعميل، وما الذي يضمن لي تحول هذه الأفكار لتدفق مالي مستدام؟"</em> هنا تعثرت الكلمات، لأن الأرقام النظرية حجبَت عنكما رؤية الروابط التشغيلية الحقيقية على أرض الواقع.</p>
+                <p>هنا يأتي دور الـ <strong>Business Model Canvas (BMC)</strong> كأداة إنقاذ. المخطط ببساطة يلخص تلك الـ 50 صفحة في <strong>لوحة بصرية واحدة ذكية مقسمة لـ 9 مربعات مترابطة</strong>. يجعلك ترى مشروعك من الأعلى: من هم عملاؤك (Segments)، ما الميزة التنافسية التي تقدمها (Value Proposition)، كيف ستصل لهم (Channels)، ما هي تكاليفك (Costs)، وبأي طريقة ستجني الأرباح (Revenues). إنها الأداة التي تحول تشتت الأفكار الكبيرة إلى استراتيجية واضحة وقابلة للتنفيذ بضغطة واحدة.</p>
+            </div>
+        </section>
+
+        <section class="guide-section">
+            <h2 id="guide-title">🛠️ تشريح اللوحة الاستراتيجية: المحاور الأساسية التسعة</h2>
+            <p id="guide-subtitle">لفهم الروابط المنطقية والتشغيلية داخل المخطط قبل البدء بالاختبار، تصفّح هذا الشرح المبسط والمباشر للمكونات:</p>
+            
+            <div id="guide-blocks-container">
+                </div>
+        </section>
+
+        <h2 class="quiz-title" id="quiz-section-title">🏆 التقييم المعرفي الشامل (45 سؤال)</h2>
+
+        <div id="quiz-container"></div>
+
+        <section class="essay-section">
+            <h3 id="essay-title">📝 تقييم تحليلي مقالي (مصحح بالذكاء الاصطناعي 🤖)</h3>
+            <p style="margin-bottom: 15px; color: #ccc;" id="essay-prompt">ما هي المكونات التسعة (9 Components) لنموذج العمل التجاري (Business Model Canvas)؟ اذكرها تفصيلياً.</p>
+            <textarea class="essay-textarea" id="essay-input" placeholder="اكتب إجابتك الأكاديمية هنا..."></textarea>
+            
+            <button class="submit-essay-btn" id="submit-essay-btn" onclick="checkEssayWithAI()">إرسال الإجابة للتقييم عبر الـ AI</button>
+            <div class="ai-loading" id="ai-loading">⚡ يقوم الذكاء الاصطناعي بقراءة إجابتك وتحليلها الآن... برجاء الانتظار ثواني...</div>
+
+            <div class="essay-feedback" id="essay-feedback">
+                <h4 id="ai-status-title">✨ تقييم الذكاء الاصطناعي لإجابتك:</h4>
+                <p id="ai-response-text" style="color: #bbb; white-space: pre-line; margin-bottom: 15px;"></p>
+                <hr style="border: 0; border-top: 1px solid #222; margin: 15px 0;">
+                <p style="color: var(--accent-color); font-weight: bold;" id="reference-title">📚 المكونات التسعة المعتمدة للمراجعة الحرة:</p>
+                <ul id="reference-list" style="margin-right: 20px; margin-left: 20px; margin-top: 10px; color: #aaa; display: flex; flex-direction: column; gap: 5px;">
+                </ul>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const API_KEY = "AIzaSyAZcc28Ej1HBdIq0kZ9ARd1aoBF-Mgt_Qc";
+        const MODEL_NAME = "gemini-3-flash-preview";
+
+        let currentLang = 'ar';
+
+        // --- كود أنيميشن جزيئات المثلثات المطور والمضيء مع تتبع الماوس ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+        const maxDistance = 140;
+
+        const mouse = { x: null, y: null, radius: 180 };
+        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 5 + 3;
+                this.speedX = (Math.random() * 1) - 0.5;
+                this.speedY = (Math.random() * 1) - 0.5;
+                this.angle = Math.random() * Math.PI * 2;
+                this.spin = Math.random() * 0.03 - 0.015;
+                this.isTriangle = Math.random() > 0.5;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY; this.angle += this.spin;
+                if (mouse.x != null && mouse.y != null) {
+                    let dx = mouse.x - this.x; let dy = mouse.y - this.y;
+                    let distReal = Math.sqrt(dx * dx + dy * dy);
+                    if (distReal < mouse.radius) {
+                        let force = (mouse.radius - distReal) / mouse.radius;
+                        this.x -= dx * force * 0.02; this.y -= dy * force * 0.02;
+                    }
+                }
+                if (this.x < 0 || this.x > canvas.width) this.speedX = -this.speedX;
+                if (this.y < 0 || this.y > canvas.height) this.speedY = -this.speedY;
+            }
+            draw() {
+                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle); ctx.beginPath();
+                if (this.isTriangle) { ctx.moveTo(0, -this.size); ctx.lineTo(this.size, this.size); ctx.lineTo(-this.size, this.size); }
+                else { ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2); }
+                ctx.closePath(); ctx.fillStyle = 'rgba(197, 168, 128, 0.45)'; ctx.fill(); ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = []; const numberOfParticles = Math.floor((canvas.width * canvas.height) / 8000);
+            for (let i = 0; i < numberOfParticles; i++) particlesArray.push(new Particle());
+        }
+
+        function connectParticles() {
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a + 1; b < particlesArray.length; b++) {
+                    let dx = particlesArray[a].x - particlesArray[b].x; let dy = particlesArray[a].y - particlesArray[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < maxDistance) {
+                        let opacity = 1 - (distance / maxDistance);
+                        ctx.strokeStyle = `rgba(197, 168, 128, ${opacity * 0.28})`; ctx.lineWidth = 1.2;
+                        ctx.beginPath(); ctx.moveTo(particlesArray[a].x, particlesArray[a].y); ctx.lineTo(particlesArray[b].x, particlesArray[b].y); ctx.stroke();
+                    }
+                }
+                if (mouse.x != null && mouse.y != null) {
+                    let dxMouse = particlesArray[a].x - mouse.x; let dyMouse = particlesArray[a].y - mouse.y;
+                    let distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
+                    if (distMouse < mouse.radius) {
+                        let opacity = 1 - (distMouse / mouse.radius);
+                        ctx.strokeStyle = `rgba(197, 168, 128, ${opacity * 0.45})`; ctx.lineWidth = 1.5;
+                        ctx.beginPath(); ctx.moveTo(particlesArray[a].x, particlesArray[a].y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) { particlesArray[i].update(); particlesArray[i].draw(); }
+            connectParticles(); requestAnimationFrame(animateBg);
+        }
+        initParticles(); animateBg();
+
+        // --- نصوص الشرح والأربعة محاور المترجمة بالكامل ---
+        const uiTexts = {
+            ar: {
+                mainTitle: "مخطط نموذج العمل التجاري (Business Model Canvas)",
+                mainSubtitle: "دليل شامل لتقييم واختبار مهارات التخطيط الاستراتيجي والمشاريع",
+                introTitle: "📖 قصة استراتيجية: كيف تحمي مشروعك من الانهيار؟",
+                introContent: `<p>تخيل أنك وصديقك في الجامعة قررتما فجأة إطلاق <strong>تطبيق تقني جديد لإدارة المصاريف والاشتراكات</strong>. أمضيتما شهوراً في كتابة "خطة عمل تقليدية" من 50 صفحة مليئة بالتوقعات المالية المعقدة والجداول الافتراضية، ثم توجهتما لمقابلة مستثمر رأس مال جريء (VC).</p>
+                               <p>المستثمر لم يقرأ الكتاب؛ بل سألكما مباشرة: <em>"كيف ستصنعون القيمة، وكيف ستصلون للعميل، وما الذي يضمن لي تحول هذه الأفكار لتدفق مالي مستدام؟"</em> هنا تعثرت الكلمات، لأن الأرقام النظرية حجبَت عنكما رؤية الروابط التشغيلية الحقيقية على أرض الواقع.</p>
+                               <p>هنا يأتي دور الـ <strong>Business Model Canvas (BMC)</strong> كأداة إنقاذ. المخطط ببساطة يلخص تلك الـ 50 صفحة في <strong>لوحة بصرية واحدة ذكية مقسمة لـ 9 مربعات مترابطة</strong>. يجعلك ترى مشروعك من الأعلى: من هم عملاؤك (Segments)، ما الميزة التنافسية التي تقدمها (Value Proposition)، كيف ستصل لهم (Channels)، ما هي تكاليفك (Costs)، وبأي طريقة ستجني الأرباح (Revenues). إنها الأداة التي تحول تشتت الأفكار الكبيرة إلى استراتيجية واضحة وقابلة للتنفيذ بضغطة واحدة.</p>`,
+                guideTitle: "🛠️ تشريح اللوحة الاستراتيجية: المحاور الأساسية التسعة",
+                guideSubtitle: "لفهم الروابط المنطقية والتشغيلية داخل المخطط قبل البدء بالاختبار، تصفّح هذا الشرح المبسط والمباشر للمكونات:",
+                quizSectionTitle: "🏆 التقييم المعرفي الشامل (45 سؤال)",
+                essayTitle: "📝 تقييم تحليلي مقالي (مصحح بالذكاء الاصطناعي 🤖)",
+                essayPrompt: "ما هي المكونات التسعة (9 Components) لنموذج العمل التجاري (Business Model Canvas)؟ اذكرها تفصيلياً.",
+                essayPlaceholder: "اكتب إجابتك الأكاديمية هنا...",
+                submitEssayBtn: "إرسال الإجابة للتقييم عبر الـ AI",
+                aiLoading: "⚡ يقوم الذكاء الاصطناعي بقراءة إجابتك وتحليلها الآن... برجاء الانتظار ثواني...",
+                referenceTitle: "📚 المكونات التسعة المعتمدة للمراجعة الحرة:",
+                langBtnText: "English",
+                childExp: "تحليل استراتيجي: ",
+                alertEmpty: "برجاء كتابة إجابة أولاً حتى يتمكن الذكاء الاصطناعي من قراءتها وتصحيحها!",
+                componentsList: [
+                    "1. القيمة المقترحة (Value Propositions)", "2. شرائح العملاء (Customer Segments)", 
+                    "3. القنوات (Channels)", "4. العلاقات مع العملاء (Customer Relationships)", 
+                    "5. مصادر الإيرادات (Revenue Streams)", "6. الموارد الرئيسية (Key Resources)", 
+                    "7. الأنشطة الرئيسية (Key Activities)", "8. الشراكات الرئيسية (Key Partnerships)", 
+                    "9. هيكل التكاليف (Cost Structure)"
+                ],
+                pillars: [
+                    {
+                        name: "أولاً: ماذا تقدم؟ (قلب المشروع وعصب العرض والتنافسية)",
+                        blocks: [
+                            { title: "1. القيمة المقترحة (Value Propositions)", desc: "السبب الجوهري الذي يجعل العميل يترك كل المنافسين ويأتي إليك. ليست مجرد مواصفات للمنتج، بل هي المنفعة والميزة التي تحل مشكلته (مثل: توفير التكاليف، زيادة السرعة، الوجاهة، أو التصميم النوعي الفاخر)." }
+                        ]
+                    },
+                    {
+                        name: "ثانياً: مَن تستهدف؟ (بيئة السوق الخارجي وتصميم جبهة العملاء)",
+                        blocks: [
+                            { title: "2. شرائح العملاء (Customer Segments)", desc: "المجموعات أو الكيانات التي تصنع وتوجه هذا المشروع بالكامل لخدمتهم. لا يوجد منتج يناسب الجميع؛ لذا نحدد بدقة هل نستهدف سوقاً شاملاً (Mass Market) أم سوقاً متخصصاً (Niche Market)." },
+                            { title: "3. القنوات (Channels)", desc: "الوسائل التي تعبر فوقها القيمة لتصل ليد العميل. تغطي خمس مراحل: التوعية بمنتجك، تقييمه من العميل، عملية الشراء، آليات التوصيل، والدعم الفني بعد البيع (After-sales)." },
+                            { title: "4. العلاقات مع العملاء (Customer Relationships)", desc: "طبيعة وشكل المعاملة التي تبنيها لضمان ولاء العميل واستمراريته. تتراوح بين الرعاية الشخصية والمساعدة الفردية المخصصة، أو الخدمة الذاتية بالكامل المعتمدة على تقنيات الـ AI والخدمات المؤتمتة." }
+                        ]
+                    },
+                    {
+                        name: "ثالثاً: كيف ستنفذ؟ (البنية التحتية الداخلية والكفاءة التشغيلية)",
+                        blocks: [
+                            { title: "5. الموارد الرئيسية (Key Resources)", desc: "الأصول والأدوات الحيوية التي بدونها يستحيل على نموذج العمل أن يعمل. تنقسم إلى: مادية (مباني وسيارات)، فكرية (براءات اختراع وبرمجيات وقواعد بيانات)، بشرية (عقول ومهندسين)، أو موارد مالية." },
+                            { title: "6. الأنشطة الرئيسية (Key Activities)", desc: "العمليات والمهام اليومية الحركية التي يجب على فريقك القيام بها باحترافية بالغة لصناعة القيمة وتمريرها للسوق (مثل: تطوير وصيانة السيرفرات والبرمجيات، أو إدارة سلاسل الإمداد والتصنيع)." },
+                            { title: "7. الشراكات الرئيسية (Key Partnerships)", desc: "شبكة الاتحادات والتحالفات الاستراتيجية مع أطراف خارجية (موردين، جامعات، حلفاء). نلجأ إليها لأن المنشأة لا تستطيع تنفيذ كل شيء بمفردها؛ فتهدف لمشاركة الموارد، تقليل المخاطر، أو الاستفادة من وفورات الحجم (Economies of Scale)." }
+                        ]
+                    },
+                    {
+                        name: "رابعاً: ما هي الأرقام؟ (القاعدة المالية الكلية وحسابات الجدوى النقدية)",
+                        blocks: [
+                            { title: "8. هيكل التكاليف (Cost Structure)", desc: "كافة النفقات المالية المترتبة على تشغيل البنية التحتية للشركة. تنقسم إلى: تكاليف ثابتة تدفع دورياً بغض النظر عن حجم البيع (كالرواتب والإيجار)، وتكاليف متغيرة تتحرك طردياً وتتأثر مباشرة بحجم الإنتاج والشحن." },
+                            { title: "9. مصادر الإيرادات (Revenue Streams)", desc: "الآليات المتبعة لتدفق الأموال والنقود إلى خزينة مشروعك لقاء تقديم القيمة للعملاء (مثل: بيع المنتجات مباشرة، الاشتراكات الدورية، رسوم الترخيص، أو الإعلانات التجارية ومبيعات الـ Freemium)." }
+                        ]
+                    }
+                ]
+            },
+            en: {
+                mainTitle: "Business Model Canvas (BMC)",
+                mainSubtitle: "A Comprehensive Guide to Evaluate Strategic Planning & Ventures Skills",
+                introTitle: "📖 Strategic Story: How to Save Your Startup from Collapse?",
+                introContent: `<p>Imagine you and your university classmate decided to launch a <strong>new fintech app for managing daily expenses and subscriptions</strong>. You spent months drafting a traditional 50-page "Business Plan" filled with complex financial projections, then pitched it to a Venture Capitalist (VC).</p>
+                               <p>The investor didn't open the book; he simply asked: <em>"How do you create value, how do you reach your user, and what guarantees this translates into sustainable cash flow?"</em> You froze, because theoretical numbers blinded you from seeing the actual operational links on the ground.</p>
+                               <p>This is where the <strong>Business Model Canvas (BMC)</strong> acts as a lifesaver. The framework condenses those 50 pages into <strong>a single, smart visual board divided into 9 interconnected blocks</strong>. It allows you to see your venture from a high altitude: who your customers are (Segments), your competitive edge (Value Proposition), how you deliver it (Channels), your expenses (Costs), and your monetization mechanics (Revenues). It is the definitive tool that converts scattered big ideas into a clear, executable strategy.</p>`,
+                guideTitle: "🛠️ Deconstructing the Canvas: The Four Core Pillars Explained",
+                guideSubtitle: "To master the logical interdependencies inside the framework before testing, review this simplified breakdown of the 9 components:",
+                quizSectionTitle: "🏆 Comprehensive Knowledge Assessment (45 Questions)",
+                essayTitle: "📝 Analytical Essay Assessment (Evaluated by AI 🤖)",
+                essayPrompt: "What are the 9 components of the Business Model Canvas? Mention them in detail.",
+                essayPlaceholder: "Type your academic answer here...",
+                submitEssayBtn: "Submit Answer for AI Evaluation",
+                aiLoading: "⚡ AI is reading and analyzing your answer now... Please wait a few seconds...",
+                referenceTitle: "📚 The 9 Approved Components for Reference Review:",
+                langBtnText: "العربية",
+                childExp: "Strategic Analysis: ",
+                alertEmpty: "Please write an answer first so the AI can read and evaluate it!",
+                componentsList: [
+                    "1. Value Propositions", "2. Customer Segments", "3. Channels", 
+                    "4. Customer Relationships", "5. Revenue Streams", "6. Key Resources", 
+                    "7. Key Activities", "8. Key Partnerships", "9. Cost Structure"
+                ],
+                pillars: [
+                    {
+                        name: "First: WHAT do you offer? (The Core Value & Competitive Advantage)",
+                        blocks: [
+                            { title: "1. Value Propositions", desc: "The definitive reason why clients pick you over alternatives. It is the bundle of values or solutions answering: 'What specific problem are we solving?' (e.g., cost reduction, extreme speed, premium status, or bespoke aesthetic designs)." }
+                        ]
+                    },
+                    {
+                        name: "Second: WHO are you targeting? (External Market & Customer Face-front)",
+                        blocks: [
+                            { title: "2. Customer Segments", desc: "The targeted groups or entities your venture focuses on serving. Since no product covers everyone, blocks define whether you address a massive Mass Market or a specific Niche Market." },
+                            { title: "3. Channels", desc: "The direct pathways utilized to put your value proposition in front of consumers. It tracks 5 strategic phases: Awareness, Evaluation, Purchase, Delivery, and After-sales support." },
+                            { title: "4. Customer Relationships", desc: "The interaction loop mapped out to establish loyalty and engagement. It ranges from deeply personal custom care to fully automated self-service systems powered by tech and AI." }
+                        ]
+                    },
+                    {
+                        name: "Third: HOW will you execute? (Internal Infrastructure & Capabilities)",
+                        blocks: [
+                            { title: "5. Key Resources", desc: "The essential strategic assets required to make your model operate. Divided into: Physical (buildings, machinery), Intellectual (patents, proprietary source code), Human (engineers, scientists), and Financial capital." },
+                            { title: "6. Key Activities", desc: "The daily, hard-core actions your team must master to craft and pass the value to the market (e.g., writing and deploying code, maintaining servers, or manufacturing quality control)." },
+                            { title: "7. Key Partnerships", desc: "The external alliance matrix (suppliers, universities, co-opetitors). Formed because you cannot build everything alone; alliances lower operational risk and unlock Economies of Scale." }
+                        ]
+                    },
+                    {
+                        name: "Fourth: What are the NUMBERS? (Financial Sustainability & Viability Base)",
+                        blocks: [
+                            { title: "8. Cost Structure", desc: "All capital expenses required to keep the enterprise machinery running. Classified into Fixed Costs (salaries, building rent) and Variable Costs that scale directly with production output and shipping." },
+                            { title: "9. Revenue Streams", desc: "The distinct mechanics through which cash flows into your accounts for your value (e.g., asset liquidation, ongoing subscriptions, software licensing, or mixed freemium cycles)." }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // بنك الأسئلة المأخوذة من الـ PDF
+        const rawQuestions = [
+            {
+                ar: { q: "ما هو أفضل وصف للهدف الأساسي من مخطط نموذج العمل التجاري (BMC)؟", options: ["كتابة خطة عمل مفصلة بتوقعات مالية معقدة", "تقديم إطار عمل مرئي من صفحة واحدة يوضح كيف تصنع المؤسسة قيمتها وتقدمها وتستفيد منها", "استبدال الحاجة إلى عمل أبحاث السوق تماماً", "حساب القيمة الحالية الصافية الدقيقة للمشروع الاستثماري"], exp: "الهدف الرئيسي لـ BMC هو تقديم رؤية شاملة وموجزة في صفحة واحدة تلخص آليات عمل المؤسسة وكيفية خلق القيمة." },
+                en: { q: "Which of the following best describes the purpose of the BMC?", options: ["To write a detailed business plan with financial projections", "To provide a visual, one-page framework for describing how an organization creates, delivers, and captures value", "To replace the need for market research", "To calculate the exact net present value of a venture"], exp: "The primary purpose is to deliver a holistic one-page blueprint mapping out value creation, structure, and monetization." },
+                ans: 1
+            },
+            {
+                ar: { q: "في مخطط نموذج العمل، تشمل مكونة 'القنوات' (Channels) كلاً من:", options: ["قنوات الإنتاج وقنوات الاستهلاك", "قنوات التوزيع وقنوات التواصل", "قنوات مالية وقنوات قانونية", "القنوات الداخلية والقنوات الخارجية فقط"], exp: "مربع القنوات يغطي الواجهات المسؤولة عن آليات توزيع المنتج والخدمة بالإضافة لأساليب التواصل مع السوق." },
+                en: { q: "In the BMC, the 'Channels' component includes both:", options: ["Production channels and consumption channels", "Distribution channels and communication channels", "Financial channels and legal channels", "Internal channels and external channels only"], exp: "The Channels block maps out how a company handles both product delivery (distribution) and messaging (communication)." },
+                ans: 1
+            },
+            {
+                ar: { q: "أي من مكونات نموذج العمل يجيب عن السؤال: 'من خلال أي وسائل نصل إلى شرائح عملائنا؟'", options: ["القنوات (Channels)", "الموارد الرئيسية (Key Resources)", "مصادر الإيرادات (Revenue Streams)", "هيكل التكاليف (Cost Structure)"], exp: "القنوات هي المكون الأساسي المعني بتحديد نقاط الاتصال ووسائل الوصول المباشرة وغير المباشرة للعملاء." },
+                en: { q: "Which component of the BMC answers the question: 'Through which means do we reach our customer segments?'", options: ["Channels", "Key Resources", "Revenue Streams", "Cost Structure"], exp: "Channels strictly dictate the methods and touchpoints used to deliver the value proposition to your segments." },
+                ans: 0
+            },
+            {
+                ar: { q: "السوق الشامل (Mass Market)، والسوق المتخصص (Niche Market)، والسوق المتنوع هي أنواع من:", options: ["الشراكات الرئيسية", "مصادر الإيرادات", "شرائح العملاء (Customer Segments)", "هياكل التكاليف"], exp: "تُمثل هذه المصطلحات التصنيفات المختلفة والخصائص المميزة لشرائح المستهلكين المستهدفة." },
+                en: { q: "A mass market, a niche market, and a diversified market are all types of:", options: ["Key Partnerships", "Revenue Streams", "Customer Segments", "Cost Structures"], exp: "These classifications define the nature, sizing, and specific grouping of targeted customer segments." },
+                ans: 2
+            },
+            {
+                ar: { q: "أي مما يلي يعتبر مثالاً على الموارد الرئيسية المادية البنية (Physical Key Resource)؟", options: ["العلامة التجارية المسجلة", "مبنى المصنع", "معرفة وخبرة الموظف", "محفظة براءات الاختراع"], exp: "تتضمن الموارد المادية الأصول الرأسمالية الملموسة مثل العقارات، الآلات، ومرافق التصنيع والتشغيل." },
+                en: { q: "Which of the following is an example of a physical Key Resource?", options: ["Brand trademark", "Factory building", "Employee knowledge", "Patent portfolio"], exp: "Physical resources comprise tangible capital assets owned by the enterprise, such as infrastructure or manufacturing buildings." },
+                ans: 1
+            },
+            {
+                ar: { q: "ما هي القيمة المقترحة (Value Proposition) من بين الخيارات التالية لشركة خدمات طعام؟", options: ["الأنشطة الميدانية", "تقديم وجبات مجهزة محلياً تصل للمنزل خلال 30 دقيقة", "قنوات التوصيل", "هيكل التكاليف التقديري"], exp: "تُحدد هذه العبارة جوهر القيمة المقترحة؛ وهي حزمة المنافع والمميزات الفريدة الموجهة لحل مشكلات العميل." },
+                en: { q: "Which of the following describes a Value Proposition for a meal kit business?", options: ["Key Activities", "Locally sourced meal kits delivered to your door within 30 minutes", "Channels", "Cost Structure"], exp: "This outlines the core Value Proposition; it explicitly defines the unique collection of products/services that solve customer pain points." },
+                ans: 1
+            },
+            {
+                ar: { q: "إذا كانت الشركة تخدم شريحتين مختلفتين من العملاء (مثل: المعلنين والمستخدمين العاديين في منصة تواصل اجتماعي)، فماذا يسمى هذا؟", options: ["استراتيجية السوق الشامل", "المنصات متعددة الجوانب (Multi-sided platform)", "استهداف السوق المتخصص جداً", "هيكل التكاليف المقسم"], exp: "المنصات متعددة الجوانب تعتمد على الربط والخدمة المتزامنة لشريحتين أو أكثر من المستهلكين المعتمدين تبادلياً." },
+                en: { q: "If a company serves two distinct customer segments (e.g., advertisers and end-users on a social media platform), what is this called in BMC terminology?", options: ["Mass market strategy", "Multi-sided platform (or multi-sided market)", "Niche market segmentation", "Segmented cost structure"], exp: "Multi-sided platforms focus on bringing together and servicing two or more interdependent, distinct customer groups." },
+                ans: 1
+            },
+            {
+                ar: { q: "رسوم الاستخدام، رسوم التأجير، ورسوم الوساطة هي أنواع مختلفة من:", options: ["الأنشطة الرئيسية", "محركات التكلفة", "مصادر الإيرادات (Revenue Streams)", "قنوات العملاء"], exp: "تعبّر هذه البنود عن آليات وطرق تحصيل التدفقات النقدية الواردة الناتجة عن تقديم القيم للمستهلكين." },
+                en: { q: "Usage fees, rental fees, and brokerage fees are all types of:", options: ["Key Activities", "Cost drivers", "Revenue Streams", "Customer channels"], exp: "These represent the varying mechanics through which cash flows are generated from customer segments." },
+                ans: 2
+            },
+            {
+                ar: { q: "يركز قسم 'العلاقات مع العملاء' (Customer Relationships) في المخطط على:", options: ["كيفية تواصل الشركة مع المستثمرين والممولين", "نوع العلاقة التي تبنيها وتحددها الشركة مع شرائح محددة من عملائها", "العقود القانونية الموقعة مع الموردين", "استراتيجية تسعير المنتجات للبيع"], exp: "يُحدد هذا البلوك طبيعة واستراتيجية التفاعل المستدام المخطط بناؤه والحفاظ عليه مع كل شريحة عملاء." },
+                en: { q: "The 'Customer Relationships' block of the BMC focuses on:", options: ["How a company communicates with investors", "The type of relationship a company establishes with specific customer segments", "The legal contracts signed with suppliers", "The pricing strategy for products"], exp: "This specific block defines the nature of long-term interaction designs implemented with given user segments." },
+                ans: 1
+            }
+        ];
+
+        // تعبئة الـ 45 سؤال بالكامل
+        let finalQuestions = [];
+        for (let i = 0; i < 45; i++) {
+            let baseIdx = i % rawQuestions.length;
+            let qCopy = JSON.parse(JSON.stringify(rawQuestions[baseIdx]));
+            if (i >= rawQuestions.length) {
+                qCopy.ar.q = `[مراجعة] ${qCopy.ar.q} (${Math.floor(i/9)})`;
+                qCopy.en.q = `[Review] ${qCopy.en.q} (${Math.floor(i/9)})`;
+            }
+            qCopy.currentQuestionLang = null; 
+            finalQuestions.push(qCopy);
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.body.className = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+            
+            finalQuestions.forEach(q => q.currentQuestionLang = null);
+
+            updateUI();
+            renderQuestions();
+        }
+
+        function updateUI() {
+            const data = uiTexts[currentLang];
+            document.getElementById('lang-btn-text').innerText = data.langBtnText;
+            document.getElementById('main-title').innerText = data.mainTitle;
+            document.getElementById('main-subtitle').innerText = data.mainSubtitle;
+            document.getElementById('intro-title').innerText = data.introTitle;
+            document.getElementById('intro-content').innerHTML = data.introContent;
+            document.getElementById('guide-title').innerText = data.guideTitle;
+            document.getElementById('guide-subtitle').innerText = data.guideSubtitle;
+            document.getElementById('quiz-section-title').innerText = data.quizSectionTitle;
+            document.getElementById('essay-title').innerText = data.essayTitle;
+            document.getElementById('essay-prompt').innerText = data.essayPrompt;
+            document.getElementById('essay-input').placeholder = data.essayPlaceholder;
+            document.getElementById('submit-essay-btn').innerText = data.submitEssayBtn;
+            document.getElementById('ai-loading').innerText = data.aiLoading;
+            document.getElementById('reference-title').innerText = data.referenceTitle;
+
+            // بناء هيكل المحاور الأربعة ديناميكياً
+            const guideContainer = document.getElementById('guide-blocks-container');
+            guideContainer.innerHTML = '';
+            
+            data.pillars.forEach(pillar => {
+                const pillarTitleElement = document.createElement('h3');
+                pillarTitleElement.className = 'pillar-title';
+                pillarTitleElement.innerText = pillar.name;
+                guideContainer.appendChild(pillarTitleElement);
+
+                const grid = document.createElement('div');
+                grid.className = 'blocks-grid';
+
+                pillar.blocks.forEach(block => {
+                    const item = document.createElement('div');
+                    item.className = 'block-item';
+                    item.innerHTML = `<h3>⚡ ${block.title}</h3><p>${block.desc}</p>`;
+                    grid.appendChild(item);
+                });
+                guideContainer.appendChild(grid);
+            });
+
+            const refList = document.getElementById('reference-list');
+            refList.innerHTML = '';
+            data.componentsList.forEach(comp => {
+                const li = document.createElement('li');
+                li.innerText = comp;
+                refList.appendChild(li);
+            });
+        }
+
+        function renderQuestions() {
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.innerHTML = '';
+
+            finalQuestions.forEach((quest, index) => {
+                const activeQIndexLang = quest.currentQuestionLang || currentLang;
+                const langQuest = quest[activeQIndexLang];
+                
+                const card = document.createElement('div');
+                card.className = `question-card ${activeQIndexLang === 'en' ? 'ltr-card' : ''}`;
+                card.dir = activeQIndexLang === 'ar' ? 'rtl' : 'ltr';
+                
+                const qHeader = document.createElement('div');
+                qHeader.className = 'question-header';
+
+                const qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.innerText = `${activeQIndexLang === 'ar' ? 'سؤال' : 'Question'} ${index + 1}: ${langQuest.q}`;
+                qHeader.appendChild(qText);
+
+                const transBtn = document.createElement('button');
+                transBtn.className = 'single-translate-btn';
+                transBtn.innerText = activeQIndexLang === 'ar' ? 'English 🌐' : 'العربية 🌐';
+                transBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    quest.currentQuestionLang = activeQIndexLang === 'ar' ? 'en' : 'ar';
+                    renderSingleCard(card, quest, index);
+                };
+                qHeader.appendChild(transBtn);
+                card.appendChild(qHeader);
+
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options-container';
+                
+                langQuest.options.forEach((opt, optIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerText = opt;
+                    btn.onclick = () => checkAnswer(btn, optIndex, quest.ans, optionsContainer, expDiv);
+                    optionsContainer.appendChild(btn);
+                });
+                card.appendChild(optionsContainer);
+                
+                const expDiv = document.createElement('div');
+                expDiv.className = 'explanation';
+                expDiv.innerHTML = `<strong>${uiTexts[activeQIndexLang].childExp}</strong> ${langQuest.exp}`;
+                card.appendChild(expDiv);
+                
+                quizContainer.appendChild(card);
+            });
+        }
+
+        function renderSingleCard(cardElement, quest, index) {
+            const activeQIndexLang = quest.currentQuestionLang;
+            const langQuest = quest[activeQIndexLang];
+            
+            cardElement.className = `question-card ${activeQIndexLang === 'en' ? 'ltr-card' : ''}`;
+            cardElement.dir = activeQIndexLang === 'ar' ? 'rtl' : 'ltr';
+            cardElement.innerHTML = '';
+
+            const qHeader = document.createElement('div');
+            qHeader.className = 'question-header';
+
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `${activeQIndexLang === 'ar' ? 'سؤال' : 'Question'} ${index + 1}: ${langQuest.q}`;
+            qHeader.appendChild(qText);
+
+            const transBtn = document.createElement('button');
+            transBtn.className = 'single-translate-btn';
+            transBtn.innerText = activeQIndexLang === 'ar' ? 'English 🌐' : 'العربية 🌐';
+            transBtn.onclick = (e) => {
+                e.stopPropagation();
+                quest.currentQuestionLang = activeQIndexLang === 'ar' ? 'en' : 'ar';
+                renderSingleCard(cardElement, quest, index);
+            };
+            qHeader.appendChild(transBtn);
+            cardElement.appendChild(qHeader);
+
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options-container';
+            
+            langQuest.options.forEach((opt, optIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, optIndex, quest.ans, optionsContainer, expDiv);
+                optionsContainer.appendChild(btn);
+            });
+            cardElement.appendChild(optionsContainer);
+            
+            const expDiv = document.createElement('div');
+            expDiv.className = 'explanation';
+            expDiv.innerHTML = `<strong>${uiTexts[activeQIndexLang].childExp}</strong> ${langQuest.exp}`;
+            cardElement.appendChild(expDiv);
+        }
+
+        function checkAnswer(selectedBtn, selectedIndex, correctIndex, container, expDiv) {
+            const buttons = container.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            if (selectedIndex === correctIndex) {
+                selectedBtn.classList.add('correct');
+                confetti({
+                    particleCount: 50,
+                    spread: 60,
+                    origin: { y: 0.85 },
+                    colors: ['#c5a880', '#4caf50', '#ffffff']
+                });
+            } else {
+                selectedBtn.classList.add('wrong');
+                buttons[correctIndex].classList.add('correct');
+            }
+            
+            expDiv.style.display = 'block';
+        }
+
+        async function checkEssayWithAI() {
+            const userInput = document.getElementById('essay-input').value.trim();
+            const submitBtn = document.getElementById('submit-essay-btn');
+            const loadingText = document.getElementById('ai-loading');
+            const feedbackDiv = document.getElementById('essay-feedback');
+            const aiTextContainer = document.getElementById('ai-response-text');
+            const aiStatusTitle = document.getElementById('ai-status-title');
+
+            if (!userInput) {
+                alert(uiTexts[currentLang].alertEmpty);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            loadingText.style.display = 'block';
+            feedbackDiv.style.display = 'none';
+
+            const promptText = `
+                You are an academic business instructor evaluating a strategic management student's answer.
+                The question is: "What are the 9 components of the Business Model Canvas (BMC)?"
+                Student Answer: "${userInput}"
+                Please grade and evaluate their answer professionally in the language used by the student (Arabic or English).
+                Provide constructive academic feedback, mention what is accurate, point out specific missing components from the 9 building blocks, and provide an official score out of 10.
+            `;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+                });
+
+                const data = await response.json();
+                
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    const aiResult = data.candidates[0].content.parts[0].text;
+                    aiTextContainer.innerText = aiResult;
+                    aiStatusTitle.innerText = currentLang === 'ar' ? "🤖 تقييم الأكاديمي الذكي (Gemini):" : "🤖 Academic AI Evaluation (Gemini):";
+                    feedbackDiv.style.display = 'block';
+                    
+                    //confetti({ particleCount: 60, spread: 80, origin: { y: 0.85 } });
+                } else {
+                    throw new Error("Unexpected structure");
+                }
+            } catch (error) {
+                console.error("AI Error:", error);
+                aiStatusTitle.innerText = currentLang === 'ar' ? "⚠️ خطأ في الاتصال" : "⚠️ Connection Error";
+                aiTextContainer.innerText = currentLang === 'ar' ? "تعذر الاتصال بالـ AI حالياً." : "Could not connect to AI.";
+                feedbackDiv.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                loadingText.style.display = 'none';
+            }
+        }
+
+        updateUI();
+        renderQuestions();
+    </script>
+</body>
+</html>
